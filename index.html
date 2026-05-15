@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тайна фараона</title>
+    <style>
+        body {
+            background-color: #f0e6d2;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            padding: 50px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff9ed;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        img {
+            max-width: 100%;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+        .hieroglyph {
+            font-size: 28px;
+            letter-spacing: 5px;
+            font-weight: bold;
+            color: #8b6e4b;
+            background-color: #e8d9c0;
+            padding: 15px;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 15px 0;
+        }
+        input, button {
+            padding: 10px;
+            margin: 10px;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+        }
+        button {
+            background-color: #8b6e4b;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #6b4e2b;
+        }
+        input {
+            border: 2px solid #b89b7b;
+            border-radius: 5px;
+            width: 250px;
+        }
+        .error {
+            color: red;
+            display: none;
+            margin-top: 10px;
+        }
+        .success {
+            color: green;
+            display: none;
+            margin-top: 10px;
+        }
+        .loading {
+            display: none;
+            color: #8b6e4b;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- ЭТАП 1 -->
+        <div id="page1" class="page active">
+            <h1>⚱️ Вход в гробницу ⚱️</h1>
+            <img src="pyramid.jpg" alt="Пирамида" onerror="this.src='https://via.placeholder.com/400x300?text=Пирамида'">
+            <p>Только посвящённый войдёт сюда...</p>
+            <!-- Пустой комментарий без подсказки! Подсказка будет в отдельном файле -->
+            
+            <input type="text" id="pass1" placeholder="Введите пароль">
+            <button onclick="checkStage1()">Войти</button>
+            <div id="error1" class="error">❌ Неверный пароль!</div>
+            <div id="loading1" class="loading">⏳ Проверка...</div>
+        </div>
+        
+        <!-- ЭТАП 2 -->
+        <div id="page2" class="page">
+            <h1>📜 Папирус жреца 📜</h1>
+            <p><em>"Ты прошёл первые врата. Вот имя фараона, но оно зашифровано..."</em></p>
+            <div class="hieroglyph">UDPHVHV</div>
+            <p><em>Юлий бы понял...</em></p>
+            <input type="text" id="pass2" placeholder="Имя фараона">
+            <button onclick="checkStage2()">Проверить</button>
+            <div id="error2" class="error">❌ Неверно!</div>
+            <div id="loading2" class="loading">⏳ Проверка...</div>
+            <br>
+        </div>
+        
+        <!-- ЭТАП 3 -->
+        <div id="page3" class="page">
+            <h1>🏺 Саркофаг фараона 🏺</h1>
+            <img src="sarcophagus.jpg" alt="Саркофаг" onerror="this.src='https://via.placeholder.com/400x300?text=Саркофаг'">
+            <p>🔍 Флаг спрятан внутри саркофага...</p>
+            <input type="text" id="pass3" placeholder="zssoib{...}" style="width: 300px;">
+            <button onclick="checkStage3()">Проверить флаг</button>
+            <div id="error3" class="error">❌ Неверный флаг!</div>
+            <div id="success3" class="success">🎉 Поздравляю! Ты нашёл сокровища фараона! 🎉</div>
+            <div id="loading3" class="loading">⏳ Проверка...</div>
+            <br>
+    
+        </div>
+        
+    </div>
+
+    <script>
+     
+        const API_URL = "https://script.google.com/macros/s/AKfycbwrNVJMbcPttJ4ZNeWet-GJcHQ7jwcBRhVcRDVsEWDmXpt2-d-7J-TiCeeUvhT2pn7gMw/exec"; 
+        
+        function showPage(pageNumber) {
+            document.getElementById('page1').classList.remove('active');
+            document.getElementById('page2').classList.remove('active');
+            document.getElementById('page3').classList.remove('active');
+            document.getElementById(`page${pageNumber}`).classList.add('active');
+            
+            // Очищаем сообщения
+            document.getElementById('error1').style.display = 'none';
+            document.getElementById('error2').style.display = 'none';
+            document.getElementById('error3').style.display = 'none';
+            document.getElementById('success3').style.display = 'none';
+        }
+        
+        async function checkStage1() {
+            const pass = document.getElementById('pass1').value;
+            if (!pass) return;
+            
+            document.getElementById('loading1').style.display = 'block';
+            document.getElementById('error1').style.display = 'none';
+            
+            try {
+                const response = await fetch(`${API_URL}?action=check_stage1&value=${encodeURIComponent(pass)}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    showPage(2);
+                } else {
+                    document.getElementById('error1').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('error1').style.display = 'block';
+                console.error("Ошибка:", error);
+            } finally {
+                document.getElementById('loading1').style.display = 'none';
+            }
+        }
+        
+        async function checkStage2() {
+            const name = document.getElementById('pass2').value;
+            if (!name) return;
+            
+            document.getElementById('loading2').style.display = 'block';
+            document.getElementById('error2').style.display = 'none';
+            
+            try {
+                const response = await fetch(`${API_URL}?action=check_stage2&value=${encodeURIComponent(name)}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    showPage(3);
+                } else {
+                    document.getElementById('error2').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('error2').style.display = 'block';
+                console.error("Ошибка:", error);
+            } finally {
+                document.getElementById('loading2').style.display = 'none';
+            }
+        }
+        
+        async function checkStage3() {
+            const flag = document.getElementById('pass3').value;
+            if (!flag) return;
+            
+            document.getElementById('loading3').style.display = 'block';
+            document.getElementById('error3').style.display = 'none';
+            
+            try {
+                const response = await fetch(`${API_URL}?action=check_stage3&value=${encodeURIComponent(flag)}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('success3').style.display = 'block';
+                    document.getElementById('error3').style.display = 'none';
+                } else {
+                    document.getElementById('error3').style.display = 'block';
+                    document.getElementById('success3').style.display = 'none';
+                }
+            } catch (error) {
+                document.getElementById('error3').style.display = 'block';
+                console.error("Ошибка:", error);
+            } finally {
+                document.getElementById('loading3').style.display = 'none';
+            }
+        }
+        
+        function resetGame() {
+            document.getElementById('pass1').value = '';
+            document.getElementById('pass2').value = '';
+            document.getElementById('pass3').value = '';
+            document.getElementById('success3').style.display = 'none';
+            showPage(1);
+        }
+        
+ 
+        console.log("%c🔍 Подсказка: Название картинки может быть ключом...", "color: #8b6e4b; font-size: 14px;");
+    </script>
+</body>
+</html>
